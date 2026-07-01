@@ -1,0 +1,32 @@
+---
+- name: Devices
+  hosts: Switches
+  gather_facts: no
+
+  tasks:
+
+    - name: Create extended ACL TEST_ACL
+      cisco.ios.ios_acls:
+        config:
+          - afi: ipv4
+            acls:
+              - name: TEST_ACL
+                acl_type: extended
+                aces:
+                  - sequence: 10
+                    grant: permit
+                    protocol: tcp
+                    source:
+                      host: 192.0.1.1
+                    destination:
+                      host: 192.0.1.2
+                      port_protocol:
+                        eq: www
+                  - sequence: 20
+                    grant: permit
+                    protocol: ip
+                    source:
+                      host: 192.0.1.3
+                    destination:
+                      host: 192.0.1.4
+        state: merged

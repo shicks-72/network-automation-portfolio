@@ -1,0 +1,29 @@
+---
+# NetBox dynamic inventory plugin for Ansible
+# Pulls active devices with a primary IP directly from NetBox,
+# eliminating the need to maintain a static inventory file.
+#
+# Requires: ansible-galaxy collection install netbox.netbox
+# pip install pynetbox
+
+plugin: netbox.netbox.nb_inventory
+
+api_endpoint: http://<Your IP addres>   # your NetBox URL
+token: <Your token here>
+
+validate_certs: false
+config_context: false
+
+query_filters:
+  - status: active
+  - has_primary_ip: true
+
+
+sanitize_names: true
+
+group_by:
+  - device_roles
+  - sites
+
+compose:
+  ansible_host: primary_ip4.address

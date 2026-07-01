@@ -1,0 +1,23 @@
+---
+
+# KP_PASS must be set as an environment variable before running playbooks
+# e.g. export KP_PASS="your_keepass_master_password"
+
+kp_db: "<Your path to the database here>"
+kp_entry: "<Your path to the UN/PW you want to use here>" # This may take some trial and error to get the correct pathing just right
+
+ansible_user: >-
+  {{
+    lookup('pipe',
+      'echo "$KP_PASS" | keepassxc-cli show --quiet -a UserName "' + kp_db + '" "' + kp_entry + '" | tail -n 1'
+    ) | trim
+  }}
+
+ansible_password: >-
+  {{
+    lookup('pipe',
+      'echo "$KP_PASS" | keepassxc-cli show --quiet -a Password "' + kp_db + '" "' + kp_entry + '" | tail -n 1'
+    ) | trim
+  }}
+ansible_ssh_pass: "{{ ansible_password }}"
+
